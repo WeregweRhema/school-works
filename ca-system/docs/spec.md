@@ -34,7 +34,7 @@ calculation with automatic, on-entry recalculation.
 |----|-------------|------|-----------|
 | F1 | Create/edit/deactivate lecturer & student accounts | Admin | I1 |
 | F2 | Create courses and assign lecturers | Admin | I1 |
-| F3 | Enroll students into courses | Admin | I1 |
+| F3 | ~~Admin enrolls students~~ **Replaced by v1.1:** courses are published as *available*; **students self-enroll**; enrolled students appear on the assigned lecturer's dashboard | Student / Admin | I1 |
 | F4 | View all users; reset passwords | Admin | I1 |
 | F5 | Log in; see only assigned courses | Lecturer | I1 |
 | F6 | Define assessments per course with **weights** (must sum to 100%) | Lecturer | I2 |
@@ -81,6 +81,18 @@ calculation with automatic, on-entry recalculation.
 
 - Spec **frozen Day 1** (after lecturer confirmation).
 - Changes requested after Day 3 go to the **backlog** — implemented only if all iterations are done.
+
+### Amendments — v1.1 (Day 3, confirmed against the school portal)
+
+1. **F3 replaced:** enrollment is student-driven — admin *publishes* courses as
+   available → students browse and enroll themselves → once admin assigns the course
+   to a lecturer, the enrolled students appear on his dashboard.
+2. **Grading split confirmed:** **Attendance /10 + Practical /10 + Assignment /10 +
+   Written CA /10 + Exam /60 = /100** (CA subtotal = /30, matching the portal's
+   `CA SCORE 8.00/30`). Replaces the earlier 40/60 guess and the "3 CAs × /20"
+   description. Full model: `grading-model.md`.
+3. Course form fields (`ca_max` = 30, `exam_max` = 60) and default assessments to be
+   updated to this rule — scheduled with the v1.1 changes.
 
 ## 8. Iteration plan
 

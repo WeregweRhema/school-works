@@ -1,0 +1,302 @@
+/* ============================================================
+   CATUC CA System — shared stylesheet (THE ONLY stylesheet)
+   Design: "catuc.org, the working tool" — see docs/styleguide.md
+   Rule: all styles live here. NEVER inline style="" on pages.
+   ============================================================ */
+
+:root {
+  /* Tokens sampled from catuc.org production CSS */
+  --primary: #348DCF;
+  --primary-dark: #2A79B3;
+  --gold: #FBD530;
+  --amber: #EFA831;
+  --ink: #0C121A;
+  --muted: #4C5A69;
+  --border: #DEE6EC;
+  --tint: #E9F5FF;
+  --cream: #F8F1DF;
+  --danger: #DF2225;
+  --success: #2E9E5B;
+  --radius: 4px;
+  --font-serif: "Libre Baskerville", Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--ink);
+  background: #fff;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  line-height: 1.25;
+}
+
+a { color: var(--primary); }
+
+/* --- Editorial details ------------------------------------------------ */
+
+.eyebrow {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.gold-bar {
+  width: 56px;
+  height: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--gold), var(--amber));
+  margin: 10px 0 22px;
+}
+
+/* --- Letterhead (every page) ----------------------------------------- */
+
+.letterhead { background: #fff; border-bottom: 1px solid var(--border); }
+.letterhead-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.letterhead .crest { height: 40px; width: auto; }
+.brand-name { font-family: var(--font-serif); font-weight: 700; font-size: 18px; line-height: 1.1; }
+.brand-sub {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+.letterhead .system-name {
+  margin-left: auto;
+  font-family: var(--font-serif);
+  font-size: 14px;
+  color: var(--muted);
+}
+.letterhead-user {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.letterhead-user strong { color: var(--ink); font-weight: 600; }
+
+/* --- Buttons ---------------------------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s;
+}
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-outline { background: #fff; color: var(--primary); border-color: var(--primary); }
+.btn-outline:hover { background: var(--tint); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { background: #b91c1c; }
+.btn-block { width: 100%; }
+
+/* --- Forms ------------------------------------------------------------ */
+
+.field { margin-bottom: 16px; }
+.label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.input, .select {
+  width: 100%;
+  padding: 10px 12px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.input:focus, .select:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(52, 141, 207, 0.15);
+}
+.field-error { margin-top: 4px; font-size: 13px; color: var(--danger); }
+
+/* --- Alerts (calm, registrar tone) ------------------------------------ */
+
+.alert {
+  padding: 10px 14px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  border-left: 3px solid;
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+.alert-error { background: #FDECEC; border-color: var(--danger); color: #8f1416; }
+.alert-success { background: #EAF7EF; border-color: var(--success); color: #1b6b39; }
+
+/* --- Tables (the hero of this system) --------------------------------- */
+
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+.table td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.table tbody tr:nth-child(even) { background: var(--tint); }
+.table .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.empty {
+  padding: 32px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+/* --- Admin forms & small utilities ------------------------------------- */
+
+.h3 { font-size: 17px; margin-bottom: 12px; }
+.hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
+.mb-24 { margin-bottom: 24px; }
+.mb-32 { margin-bottom: 32px; }
+.w-320 { min-width: 320px; }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+
+.form-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end; }
+.form-row .field { margin-bottom: 0; }
+.form-row .input, .form-row .select { width: auto; min-width: 130px; }
+.form-row .grow { flex: 1 1 220px; }
+.form-row .grow .input, .form-row .grow .select { width: 100%; }
+
+.toolbar form { display: flex; gap: 12px; align-items: center; }
+.toolbar .label { margin: 0; }
+.inline-form { display: inline; }
+.narrow { max-width: 520px; }
+
+/* --- Admin sub-navigation --------------------------------------------- */
+
+.subnav { background: #fff; border-bottom: 1px solid var(--border); }
+.subnav-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  gap: 2px;
+}
+.subnav a {
+  padding: 11px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+.subnav a:hover { color: var(--ink); }
+.subnav a.active { color: var(--primary); border-bottom-color: var(--gold); }
+
+/* --- Inline toolbar (filters next to a heading) ------------------------ */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.toolbar .select { width: auto; min-width: 260px; }
+
+/* --- Page layout ------------------------------------------------------ */
+
+.page { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+.page-title { font-size: 26px; margin-bottom: 4px; }
+.page-sub { font-size: 14px; color: var(--muted); margin-bottom: 24px; }
+
+/* --- Login panel (certificate frame, catuc.org admissions box) -------- */
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: #fff;
+}
+.login-panel {
+  width: 100%;
+  max-width: 400px;
+  padding: 6px;
+  background: #fff;
+  border: 4px double rgba(52, 141, 207, 0.4);
+}
+.login-panel-inner {
+  padding: 34px 30px;
+  text-align: center;
+  border: 1px solid var(--border);
+}
+.login-panel .crest { height: 52px; width: auto; margin-bottom: 12px; }
+.login-panel h1 { font-size: 19px; margin-bottom: 2px; }
+.login-panel .system-name { font-size: 13px; color: var(--muted); margin-bottom: 22px; }
+.login-panel .gold-bar { margin-left: auto; margin-right: auto; }
+.login-panel form { text-align: left; }
+.login-panel .alert { text-align: left; }
+.motto {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 22px;
+}
+
+/* --- Footer ----------------------------------------------------------- */
+
+.footer {
+  border-top: 1px solid var(--border);
+  padding: 18px 24px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+.footer .motto { margin-top: 0; font-size: 12px; }
+
+/* --- Print (grade sheets must print clean) ---------------------------- */
+
+@media print {
+  .no-print, .btn, .letterhead-user { display: none !important; }
+  body { font-size: 12px; }
+  .letterhead { border-bottom: 2px solid #000; }
+  .table th, .table td { border-color: #999; }
+  .table tbody tr:nth-child(even) { background: #fff; }
+}

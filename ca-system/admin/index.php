@@ -1,0 +1,57 @@
+<?php
+/** CATUC CA System — Admin dashboard (Iteration 1) */
+require __DIR__ . '/../includes/db.php';
+require __DIR__ . '/../includes/auth.php';
+require __DIR__ . '/../includes/functions.php';
+
+require_role('admin');
+
+$counts = [
+    'lecturers' => $pdo->query("SELECT COUNT(*) FROM users WHERE role='lecturer' AND active=1")->fetchColumn(),
+    'students'  => $pdo->query("SELECT COUNT(*) FROM users WHERE role='student' AND active=1")->fetchColumn(),
+    'courses'   => $pdo->query('SELECT COUNT(*) FROM courses')->fetchColumn(),
+    'enrolled'  => $pdo->query('SELECT COUNT(*) FROM enrollment')->fetchColumn(),
+];
+
+$page_title = 'Admin Dashboard';
+require __DIR__ . '/../includes/header.php';
+require __DIR__ . '/_nav.php';
+?>
+
+<main class="page">
+  <div class="eyebrow">Administration</div>
+  <h1 class="page-title">Admin Dashboard</h1>
+  <hr class="gold-bar">
+  <p class="page-sub">Manage lecturers, students, courses and enrollment.</p>
+
+  <table class="table mb-32 narrow">
+    <tbody>
+      <tr><td>Lecturers</td><td class="num"><?= (int)$counts['lecturers'] ?></td></tr>
+      <tr><td>Students</td><td class="num"><?= (int)$counts['students'] ?></td></tr>
+      <tr><td>Courses</td><td class="num"><?= (int)$counts['courses'] ?></td></tr>
+      <tr><td>Enrollments</td><td class="num"><?= (int)$counts['enrolled'] ?></td></tr>
+    </tbody>
+  </table>
+
+  <table class="table narrow">
+    <thead>
+      <tr><th>Quick action</th><th></th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Create lecturer / student accounts</td>
+        <td class="num"><a class="btn btn-outline btn-sm" href="users.php">Users</a></td>
+      </tr>
+      <tr>
+        <td>Create a course, assign a lecturer</td>
+        <td class="num"><a class="btn btn-outline btn-sm" href="courses.php">Courses</a></td>
+      </tr>
+      <tr>
+        <td>Enroll students into a course</td>
+        <td class="num"><a class="btn btn-outline btn-sm" href="enroll.php">Enrollment</a></td>
+      </tr>
+    </tbody>
+  </table>
+</main>
+
+<?php require __DIR__ . '/../includes/footer.php'; ?>
