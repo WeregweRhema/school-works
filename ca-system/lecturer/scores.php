@@ -143,6 +143,13 @@ foreach ($students as $s) {
     }
 }
 
+// Running totals — derived live from raw marks (Iteration 2, spec F8)
+$structure = course_structure($pdo, $courseId);
+$totals    = [];
+foreach ($students as $s) {
+    $totals[(int)$s['id']] = calculate_CA($pdo, $courseId, (int)$s['id']);
+}
+
 $page_title = 'Enter Scores';
 require __DIR__ . '/../includes/header.php';
 require __DIR__ . '/_nav.php';
@@ -209,6 +216,13 @@ require __DIR__ . '/_nav.php';
       <a class="btn btn-outline" href="assessments.php?course=<?= $courseId ?>">Components</a>
     </div>
 
+    <?php if ($assessment && !$structure['weights_ok']): ?>
+      <div class="alert alert-error">
+        Weights total <?= $structure['weight_total'] + 0 ?>% — must be 100% before
+        totals count. <a href="assessments.php?course=<?= $courseId ?>">Fix components</a>
+      </div>
+    <?php endif; ?>
+
     <?php if ($assessment && !$students): ?>
       <div class="empty">No students enrolled yet — students must enroll first.</div>
     <?php elseif ($assessment): ?>
@@ -224,10 +238,11 @@ require __DIR__ . '/_nav.php';
               <th>Matricule</th>
               <th>Name</th>
               <th class="num">Marks / <?= $assessment['max_marks'] + 0 ?></th>
+              <th class="num">Total / 100</th>
             </tr>
           </thead>
           <tbody>
-            <?php foreach ($students as $s): $sid = (int)$s['id']; ?>
+            <?php foreach ($students as $s): $sid = (int)$s['id']; $t = $totals[$sid]; ?>
             <tr>
               <td><?= htmlspecialchars($s['matricule']) ?></td>
               <td><?= htmlspecialchars($s['name']) ?></td>
@@ -237,13 +252,21 @@ require __DIR__ . '/_nav.php';
                        value="<?= isset($stored[$sid]) ? htmlspecialchars($stored[$sid]) : '' ?>"
                        placeholder="—">
               </td>
+              <td class="num">
+                <strong><?= $t['weights_ok'] ? number_format($t['total'], 2) : '—' ?></strong>
+                <span class="muted">(<?= $t['entered'] ?>/<?= $t['components'] ?>)</span>
+              </td>
             </tr>
             <?php endforeach; ?>
           </tbody>
         </table>
 
         <button class="btn btn-primary" type="submit">Save scores</button>
-        <p class="hint">Leave a box empty to keep its current mark. Re-saving the same student updates the old value — never duplicates it.</p>
+        <p class="hint">
+          The Total column recalculates the moment you save — it is derived from
+          <em>all</em> components, not just this one. Leave a box empty to keep its
+          current mark; re-saving updates the old value, never duplicates it.
+        </p>
       </form>
 
     <?php endif; ?>

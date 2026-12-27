@@ -47,10 +47,14 @@ require __DIR__ . '/_nav.php';
         <td>Browse and enroll in courses</td>
         <td class="num"><a class="btn btn-outline btn-sm" href="courses.php">Available Courses</a></td>
       </tr>
+      <tr>
+        <td>See my attendance, CA and exam totals</td>
+        <td class="num"><a class="btn btn-outline btn-sm" href="results.php">My Results</a></td>
+      </tr>
     </tbody>
   </table>
 
-  <p class="hint">CA breakdown and final grades arrive in Iterations 2–3 (Days 6–9).</p>
+  <p class="hint">Grades (A/B/C/D/F) arrive with final compilation (Iteration 3).</p>
 </main>
 
 <?php require __DIR__ . '/../includes/footer.php'; ?>

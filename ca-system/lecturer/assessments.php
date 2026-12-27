@@ -41,26 +41,26 @@ if ($course && $_SERVER['REQUEST_METHOD'] === 'POST') {
     // ---- One-click: the standard CATUC component set ----
     if ($action === 'quick') {
         $defaults = [
-            ['Attendance', 10.00, 10],
-            ['Practical',  10.00, 10],
-            ['Assignment', 10.00, 10],
-            ['Written CA', 10.00, 10],
-            ['Final Exam', 60.00, 60],
+            ['Attendance', 10.00, 10, 'attendance'],
+            ['Practical',  10.00, 10, 'ca'],
+            ['Assignment', 10.00, 10, 'ca'],
+            ['Written CA', 10.00, 10, 'ca'],
+            ['Final Exam', 60.00, 60, 'exam'],
         ];
         $stmt = $pdo->prepare('SELECT name FROM assessments WHERE course_id = ?');
         $stmt->execute([$courseId]);
         $existing = array_map('strtolower', array_column($stmt->fetchAll(), 'name'));
 
         $added = 0;
-        foreach ($defaults as [$name, $max, $weight]) {
+        foreach ($defaults as [$name, $max, $weight, $kind]) {
             if (in_array(strtolower($name), $existing, true)) {
                 continue;   // never duplicate, never overwrite entered marks
             }
             $ins = $pdo->prepare(
-                'INSERT INTO assessments (course_id, name, weight_pct, max_marks, sort_order)
-                 VALUES (?, ?, ?, ?, ?)'
+                'INSERT INTO assessments (course_id, name, weight_pct, max_marks, kind, sort_order)
+                 VALUES (?, ?, ?, ?, ?, ?)'
             );
-            $ins->execute([$courseId, $name, $weight, $max, $added + 1]);
+            $ins->execute([$courseId, $name, $weight, $max, $kind, $added + 1]);
             $added++;
         }
         $success = $added
@@ -73,10 +73,14 @@ if ($course && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $name   = trim($_POST['name'] ?? '');
         $max    = (float)($_POST['max_marks'] ?? 0);
         $weight = (float)($_POST['weight_pct'] ?? 0);
+        $kind   = $_POST['kind'] ?? 'ca';
 
         if ($name === '')                                   $errors[] = 'Component name is required.';
         if ($max <= 0)                                      $errors[] = 'Max marks must be greater than 0.';
         if ($weight <= 0 || $weight > 100)                  $errors[] = 'Weight must be between 1 and 100 percent.';
+        if (!in_array($kind, ['attendance', 'ca', 'exam'], true)) {
+            $kind = 'ca';   // silent fallback — never let a bad value through
+        }
 
         $total = weight_total($pdo, $courseId);
         if (!$errors && ($total + $weight) > 100.001) {
@@ -93,10 +97,10 @@ if ($course && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (!$errors) {
             $stmt = $pdo->prepare(
-                'INSERT INTO assessments (course_id, name, weight_pct, max_marks, sort_order)
-                 VALUES (?, ?, ?, ?, (SELECT COALESCE(MAX(sort_order),0)+1 FROM assessments WHERE course_id = ?))'
+                'INSERT INTO assessments (course_id, name, weight_pct, max_marks, kind, sort_order)
+                 VALUES (?, ?, ?, ?, ?, (SELECT COALESCE(MAX(sort_order),0)+1 FROM assessments WHERE course_id = ?))'
             );
-            $stmt->execute([$courseId, $name, $weight, $max, $courseId]);
+            $stmt->execute([$courseId, $name, $weight, $max, $kind, $courseId]);
             $success = "Component \"{$name}\" added.";
         }
     }
@@ -196,6 +200,7 @@ require __DIR__ . '/_nav.php';
           <tr>
             <th>#</th>
             <th>Component</th>
+            <th>Counts toward</th>
             <th class="num">Max marks</th>
             <th class="num">Weight %</th>
             <th></th>
@@ -206,6 +211,7 @@ require __DIR__ . '/_nav.php';
           <tr>
             <td class="num"><?= $i + 1 ?></td>
             <td><?= htmlspecialchars($a['name']) ?></td>
+            <td><?= htmlspecialchars($a['kind'] === 'attendance' ? 'Attendance /10' : ($a['kind'] === 'exam' ? 'Exam /60' : 'CA /30')) ?></td>
             <td class="num"><?= $a['max_marks'] + 0 ?></td>
             <td class="num"><?= $a['weight_pct'] + 0 ?></td>
             <td class="num">
@@ -233,6 +239,14 @@ require __DIR__ . '/_nav.php';
           <label class="label" for="name">Name</label>
           <input class="input" type="text" id="name" name="name" placeholder="e.g. Quiz 2"
                  value="<?= htmlspecialchars($_POST['name'] ?? '') ?>" required>
+        </div>
+        <div class="field">
+          <label class="label" for="kind">Counts toward</label>
+          <select class="select" id="kind" name="kind">
+            <option value="ca" <?= ($_POST['kind'] ?? 'ca') === 'ca' ? 'selected' : '' ?>>CA /30</option>
+            <option value="attendance" <?= ($_POST['kind'] ?? '') === 'attendance' ? 'selected' : '' ?>>Attendance /10</option>
+            <option value="exam" <?= ($_POST['kind'] ?? '') === 'exam' ? 'selected' : '' ?>>Exam /60</option>
+          </select>
         </div>
         <div class="field">
           <label class="label" for="max_marks">Max marks</label>

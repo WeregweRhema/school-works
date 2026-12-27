@@ -78,13 +78,17 @@ CREATE TABLE enrollment (
 -- ------------------------------------------------------------
 -- assessments: one graded activity within a course
 -- weight_pct must sum to 100 within each course (F6, validated in PHP)
+-- kind groups components for the CATUC totals:
+--   attendance → the /10 block · ca → practical+assignment+written (/30)
+--   exam → the /60 block · contributes = (marks / max) * weight
 -- ------------------------------------------------------------
 CREATE TABLE assessments (
   id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   course_id   INT UNSIGNED NOT NULL,
   name        VARCHAR(100) NOT NULL,                   -- e.g. Quiz 1, Mid-term, Assignment
   weight_pct  DECIMAL(5,2) NOT NULL,                   -- e.g. 10.00, 20.00, 70.00
-  max_marks   DECIMAL(6,2) NOT NULL,                   -- e.g. 20, 40, 70
+  max_marks   DECIMAL(6,2) NOT NULL,                   -- e.g. 10, 60
+  kind        ENUM('attendance','ca','exam') NOT NULL DEFAULT 'ca',
   sort_order  SMALLINT     NOT NULL DEFAULT 0,
   CONSTRAINT fk_assess_course FOREIGN KEY (course_id)
     REFERENCES courses (id) ON DELETE CASCADE

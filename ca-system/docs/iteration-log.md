@@ -152,6 +152,47 @@ clicking in a real browser finds them. That's what user testing is for.
 
 ---
 
+## Day 6 — 1 Jan 2027 · Iteration 2: the calculation engine
+
+**Planned:** `calculate_CA()` — CA subtotal + running totals from raw scores ·
+weight enforcement · auto-recalculation · grade bands (blocked on portal answers).
+
+**Built:**
+- **Schema:** `assessments.kind` ENUM(`attendance`,`ca`,`exam`) — classifies each
+  component into the CATUC block it counts toward; `schema.sql` updated; existing
+  rows backfilled (Attendance→attendance, Final Exam→exam, rest→ca)
+- `includes/functions.php` — **`calculate_CA($pdo, $courseId, $studentId)`**:
+  contribution = `(marks / max) × weight_pct`, summed per kind →
+  `attendance / ca / exam` blocks + `total` + `percent` + `weights_ok` gate.
+  `course_structure()` checks components exist & weights = 100%.
+  **Golden rule: raw marks stored once, totals derived on demand — never stored.**
+- `lecturer/scores.php` — **Total / 100 column** in the entry table (live per
+  student, shows `entered/components`) + red warning when weights ≠ 100%
+- `lecturer/assessments.php` — quick-add now sets `kind` per component; manual
+  add got a **"Counts toward"** select (CA /30, Attendance /10, Exam /60);
+  table shows the Counts-toward column
+- `student/results.php` — **NEW**: student sees own per-course blocks
+  (Attendance /10, CA /30, Exam /60, Total /100 + %) with lecturer/pass-mark
+  footer; gates for weights-not-100 and no-marks-yet
+- `student/_nav.php` + `student/index.php` — My Results link + quick action
+
+**Broke / fixed:** typo "Tutors/Totors" in a docblock (cosmetic, fixed).
+No functional breakage — build was additive.
+
+**Verification (automated E2E, 6 checks):** SQL mirror of the formula reproduced
+the portal example exactly (**8.75 + 8.00 + 0 = 16.75**) · lecturer table shows
+16.75 · student page shows all four numbers · correcting a mark moved the total
+to 18.75 on both pages with no other write (**proves derivation, not storage**) ·
+weights=110% gate shown to student AND lecturer. TEST* data cleaned up;
+real data (incl. user's 5 entered CSC308 marks) untouched. 21/21 lint, 0 inline.
+
+**Blocked:** grade bands (A/B/C/D/F) — waiting on lecturer/portal answers
+(`grading-model.md` §6). Score compilation continues Day 7.
+
+**Screenshot:** `day6-total-column.png`, `day6-student-results.png` (pending)
+
+---
+
 ## Day 6 — planned (Iteration 2 begins)
 
 - [ ] `calculate_CA()` in `functions.php` — CA subtotal + running total from raw scores

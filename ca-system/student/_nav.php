@@ -6,6 +6,7 @@ $active = basename($_SERVER['PHP_SELF']);
 $links = [
     'index.php'    => 'Dashboard',
     'courses.php'  => 'Available Courses',
+    'results.php'  => 'My Results',
 ];
 ?>
 <nav class="subnav no-print">
