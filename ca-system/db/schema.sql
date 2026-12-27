@@ -49,9 +49,11 @@ CREATE TABLE courses (
   code        VARCHAR(20)  NOT NULL,                   -- e.g. CSC 204
   title       VARCHAR(150) NOT NULL,
   lecturer_id INT UNSIGNED NOT NULL,
-  ca_max      DECIMAL(5,1) NOT NULL DEFAULT 40,        -- CA total out of 30 or 40
-  exam_max    DECIMAL(5,1) NOT NULL DEFAULT 60,        -- exam out of 60 or 70
+  ca_max      DECIMAL(5,1) NOT NULL DEFAULT 30,        -- CA /30 = practical 10 + assignment 10 + written 10
+  exam_max    DECIMAL(5,1) NOT NULL DEFAULT 60,        -- exam /60
+  att_max     DECIMAL(5,1) NOT NULL DEFAULT 10,        -- attendance /10 (CATUC rule: 10+30+60=100)
   pass_mark   DECIMAL(5,2) NOT NULL DEFAULT 50.00,     -- percent to pass
+  available   TINYINT(1)  NOT NULL DEFAULT 0,           -- 1 = published, students may self-enroll (F3 v1.1)
   semester    VARCHAR(30)  NOT NULL DEFAULT '2026/27',
   created_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY uq_course (code, semester),

@@ -47,8 +47,8 @@ require __DIR__ . '/_nav.php';
         <td class="num"><a class="btn btn-outline btn-sm" href="courses.php">Courses</a></td>
       </tr>
       <tr>
-        <td>Enroll students into a course</td>
-        <td class="num"><a class="btn btn-outline btn-sm" href="enroll.php">Enrollment</a></td>
+        <td>Publish courses so students can enroll</td>
+        <td class="num"><a class="btn btn-outline btn-sm" href="courses.php">Publish</a></td>
       </tr>
     </tbody>
   </table>

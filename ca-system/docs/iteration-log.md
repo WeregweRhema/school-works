@@ -73,19 +73,45 @@ This file is the backbone of the practical document — we assemble it at the en
 
 ---
 
-## Day 4 — planned
+## Day 4 — 30 Dec 2026 · v1.1: availability, self-enrollment, lecturer roster
 
-- [ ] **v1.1 changes (from portal review):** admin *publishes* course as available · student self-enrollment page (browse → enroll → unenroll) · lecturer dashboard shows assigned courses + enrolled students (spec F3 amended)
-- [ ] Course form updated to portal rule: attendance /10 + CA /30 + exam /60 (pending Q2–Q4 confirmation)
-- [ ] Lecturer: define assessments per course — **CA tests (max 3), attendance, Final Exam** per `docs/grading-model.md` §5
+**Planned:** publish/availability · student self-enrollment · lecturer dashboard with
+enrolled students · course form fixed to CATUC rule (10/30/60).
+
+**Built:**
+- **Schema:** `courses` gained `att_max` (default 10) + `available` (0=draft/1=published);
+  existing ICT123 corrected `ca_max` 40→30 (CATUC rule: 10+30+60=100). `schema.sql` updated for fresh installs.
+- `admin/courses.php` — form now Attend/CA/Exam with sum=100 validation; **Publish/Unpublish**
+  toggle; Status column; new courses start as drafts
+- `admin/_nav.php` + `admin/index.php` — **Enrollment removed** (replaced by student flow)
+- `admin/enroll.php` — **DELETED** (spec F3 v1.1)
+- `student/courses.php` — browse published courses, **Enroll / Withdraw** (self only —
+  student id taken from session, never from the form; unpublished courses hidden from non-enrolled)
+- `student/_nav.php` + `student/index.php` — nav + dashboard with available/enrollment counts
+- `lecturer/index.php` — shows **assigned courses + enrolled student counts** (v1.1 requirement)
+- `lecturer/students.php` — **roster page**: students per course, ownership checked
+  (a lecturer opening another lecturer's course gets "not assigned to you")
+- `lecturer/_nav.php` — Dashboard · Course Roster
+- `assets/css/style.css` — `.muted` utility
+
+**Broke / fixed:** `admin/index.php` still linked to deleted `enroll.php` — caught by
+E2E test T14, quick-action row replaced with "Publish courses". Also: first T10 failure
+was a *test* bug (dashboard shows counts, not names — roster has names), not a code bug.
+
+**Verification (automated E2E, 15 checks):** course sum validation · draft→publish ·
+student sees only published · self-enroll · duplicate blocked · withdraw · lecturer
+dashboard shows course+count · roster lists students · foreign course blocked ·
+student→403 on lecturer & admin areas · zero references to deleted file.
+All test artifacts (TESTLEC/TESTSTU/TEST404) deleted afterwards; real data untouched.
+
+**Screenshot:** `day4-courses-publish.png`, `day4-student-courses.png`, `day4-lecturer-roster.png` (pending)
+
+---
+
+## Day 5 — planned
+
+- [ ] Lecturer: define the five assessments (Attendance/Practical/Assignment/Written CA/Exam, 10/10/10/10/60)
 - [ ] Score entry table: matricule × assessment, raw scores, validation 0–max (F7, F16)
-- [ ] Save → re-entering a score = UPDATE, not duplicate
+- [ ] Save → re-entering = UPDATE, not duplicate
+- [ ] 🚀 **Deploy Checkpoint A** — v0.1 LIVE on free hosting
 - [ ] Evening: screenshots + this log + commit
-
-**Note (Day 3 reset):** all test/sample data wiped via `db/reset.sql` — system is
-blank with only the admin login. `db/seed-sample.sql` deleted. Admin enters real
-data manually. Grading model drafted in `docs/grading-model.md`.
-
-**Portal findings (Day 3):** split = attendance /10 + CA /30 + exam /60 = /100;
-enrollment is student-driven; enrolled students appear on assigned lecturer's
-dashboard. Recorded in spec v1.1 amendments + grading-model §1/§6.

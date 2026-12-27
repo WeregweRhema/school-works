@@ -206,6 +206,7 @@ a { color: var(--primary); }
 .toolbar .label { margin: 0; }
 .inline-form { display: inline; }
 .narrow { max-width: 520px; }
+.muted { color: var(--muted); }
 
 /* --- Admin sub-navigation --------------------------------------------- */
 
