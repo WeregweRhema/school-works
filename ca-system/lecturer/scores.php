@@ -191,9 +191,9 @@ require __DIR__ . '/_nav.php';
 
     <div class="toolbar">
       <form method="get">
+        <input type="hidden" name="course" value="<?= $courseId ?>">
         <label class="label" for="assessment">Assessment</label>
         <select class="select" id="assessment" name="assessment" onchange="this.form.submit()">
-          <input type="hidden" name="course" value="<?= $courseId ?>">
           <?php foreach ($assessments as $a): ?>
             <option value="<?= $a['id'] ?>" <?= $assId === (int)$a['id'] ? 'selected' : '' ?>>
               <?= htmlspecialchars($a['name']) ?> (max <?= $a['max_marks'] + 0 ?>, <?= $a['weight_pct'] + 0 ?>%)

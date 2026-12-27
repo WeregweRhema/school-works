@@ -142,6 +142,14 @@ All TEST* artifacts deleted afterwards; **user's real data (entered during testi
 
 **🚀 Checkpoint A:** deployment to free hosting — pending hosting account (see `deployment.md`).
 
+**🐛 Bug found by Weregwe (Day 5):** assessment dropdown didn't switch components.
+Cause: the hidden `course` field was written *inside* the `<select>` tag (invalid HTML) —
+browsers don't submit it, so the page lost the course and fell back to the course
+picker on every change. Fixed by moving the field above the `<select>`. Verified:
+hidden field now outside the dropdown, and `?course=X&assessment=Y` renders each
+component's table correctly. **Lesson:** HTML structure bugs pass PHP lint — only
+clicking in a real browser finds them. That's what user testing is for.
+
 ---
 
 ## Day 6 — planned (Iteration 2 begins)
