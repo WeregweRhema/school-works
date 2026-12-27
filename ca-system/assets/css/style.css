@@ -207,6 +207,9 @@ a { color: var(--primary); }
 .inline-form { display: inline; }
 .narrow { max-width: 520px; }
 .muted { color: var(--muted); }
+.mt-20 { margin-top: 20px; }
+.alert-inline { display: inline-block; margin: 0; }
+.mark-input { width: 110px; text-align: right; }
 
 /* --- Admin sub-navigation --------------------------------------------- */
 

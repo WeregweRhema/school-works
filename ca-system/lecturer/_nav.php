@@ -4,8 +4,10 @@
  */
 $active = basename($_SERVER['PHP_SELF']);
 $links = [
-    'index.php'    => 'Dashboard',
-    'students.php' => 'Course Roster',
+    'index.php'      => 'Dashboard',
+    'scores.php'     => 'Enter Scores',
+    'assessments.php'=> 'Components',
+    'students.php'   => 'Course Roster',
 ];
 ?>
 <nav class="subnav no-print">

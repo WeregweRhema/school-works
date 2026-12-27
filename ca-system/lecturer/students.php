@@ -80,7 +80,9 @@ require __DIR__ . '/_nav.php';
           <?php endforeach; ?>
         </tbody>
       </table>
-      <p class="hint">Score entry for this roster arrives on Day 5.</p>
+      <p class="hint">
+        <a href="scores.php?course=<?= $course['id'] ?>">Enter marks for this course →</a>
+      </p>
     <?php endif; ?>
   <?php endif; ?>
 </main>

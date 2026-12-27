@@ -108,10 +108,46 @@ All test artifacts (TESTLEC/TESTSTU/TEST404) deleted afterwards; real data untou
 
 ---
 
-## Day 5 — planned
+## Day 5 — 31 Dec 2026 · Score entry (Iteration 1 completes)
 
-- [ ] Lecturer: define the five assessments (Attendance/Practical/Assignment/Written CA/Exam, 10/10/10/10/60)
-- [ ] Score entry table: matricule × assessment, raw scores, validation 0–max (F7, F16)
-- [ ] Save → re-entering = UPDATE, not duplicate
-- [ ] 🚀 **Deploy Checkpoint A** — v0.1 LIVE on free hosting
+**Planned:** lecturer defines components · score entry with validation · Deploy Checkpoint A.
+
+**Built:**
+- `lecturer/assessments.php` — **one-click standard CATUC set** (Attendance 10, Practical 10,
+  Assignment 10, Written CA 10, Final Exam 60 → weights 100%), manual add with
+  **weight-overflow protection** (cannot exceed 100%), duplicate-name check, delete (cascades marks),
+  ownership check on every action
+- `lecturer/scores.php` — pick course → pick assessment → enter raw marks per student:
+  - validation: numeric, **0 … max** per component, all-or-nothing transaction
+  - **UPSERT** (`ON DUPLICATE KEY UPDATE`) — re-saving updates, never duplicates
+  - blank box = keep stored mark · entered counter (`1/1 entered`)
+  - decimal marks accepted (7.5 → 7.50)
+- `lecturer/_nav.php` — Dashboard · Enter Scores · Components · Course Roster
+- `lecturer/index.php` — **Enter scores** button per course row
+- `lecturer/students.php` — roster now links *"Enter marks for this course →"*
+- `assets/css/style.css` — `.mark-input`, `.mt-20`, `.alert-inline` utilities
+
+**Broke / fixed:** inline styles tried to creep in twice — caught, replaced with classes
+(project-wide check: **0 inline styles**). One test-script bug (bad PowerShell hashtable)
+caused a false T6 failure — re-verified clean (T16): save message + decimals work.
+
+**Verification (automated E2E, 16 checks):** quick-add 5 components · weights=100 ·
+re-add no duplicates · weight overflow blocked · entry table renders · save ·
+re-save = **1 row only** (UPDATE confirmed in DB) · 15/10 rejected · -3 rejected ·
+non-numeric rejected · rejected saves leave stored value untouched · blank keeps mark ·
+foreign lecturer blocked on save AND on components page · entered counter · decimals.
+All TEST* artifacts deleted afterwards; **user's real data (entered during testing) untouched**.
+
+**Screenshot:** `day5-components.png`, `day5-score-entry.png`, `day5-saved.png` (pending)
+
+**🚀 Checkpoint A:** deployment to free hosting — pending hosting account (see `deployment.md`).
+
+---
+
+## Day 6 — planned (Iteration 2 begins)
+
+- [ ] `calculate_CA()` in `functions.php` — CA subtotal + running total from raw scores
+- [ ] Weight enforcement: totals must = 100% before calculation
+- [ ] Auto-recalculation on every save
+- [ ] Grade bands (A/B/C/D/F) once lecturer confirms thresholds
 - [ ] Evening: screenshots + this log + commit
