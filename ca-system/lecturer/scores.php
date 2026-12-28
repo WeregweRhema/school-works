@@ -203,7 +203,7 @@ require __DIR__ . '/_nav.php';
         <select class="select" id="assessment" name="assessment" onchange="this.form.submit()">
           <?php foreach ($assessments as $a): ?>
             <option value="<?= $a['id'] ?>" <?= $assId === (int)$a['id'] ? 'selected' : '' ?>>
-              <?= htmlspecialchars($a['name']) ?> (max <?= $a['max_marks'] + 0 ?>, <?= $a['weight_pct'] + 0 ?>%)
+              <?= htmlspecialchars($a['name']) ?> (max <?= $a['max_marks'] + 0 ?>, worth <?= $a['weight_pct'] + 0 ?> of 100)
             </option>
           <?php endforeach; ?>
         </select>
@@ -218,7 +218,7 @@ require __DIR__ . '/_nav.php';
 
     <?php if ($assessment && !$structure['weights_ok']): ?>
       <div class="alert alert-error">
-        Weights total <?= $structure['weight_total'] + 0 ?>% — must be 100% before
+        Total marks: <?= $structure['weight_total'] + 0 ?> — must total 100 before
         totals count. <a href="assessments.php?course=<?= $courseId ?>">Fix components</a>
       </div>
     <?php endif; ?>

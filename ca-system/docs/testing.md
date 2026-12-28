@@ -33,7 +33,7 @@ Expected vs actual. If it fails → fix → re-test → note it.
 
 | Version | Date | Tester | Result |
 |---------|------|--------|--------|
-| v0.1 | | | ⬜ |
+| v0.1 | | | ⬜ | 
 | v0.2 | | | ⬜ |
 | v0.3 | | | ⬜ |
 | v1.0 | | | ⬜ |

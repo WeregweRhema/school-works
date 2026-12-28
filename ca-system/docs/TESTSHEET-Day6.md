@@ -14,11 +14,11 @@
 | # | Action | Expected | Result |
 |---|---|---|---|
 | A1 | Lecturer → **Enter Scores** → your course | New **Total / 100** column after the marks box, showing a bold number + `(n/5)` entered count | ⬜ |
-| A2 | Check a student's total against hand math | `(marks/max) × weight` summed over all 5 components = the displayed number | ⬜ |
+| A2 | Check a student's total against hand math | `(marks/max × share of 100)` summed over all 5 components = the displayed number | ⬜ |
 | A3 | Change one mark → **Save** | Total in the same table **changes immediately** — no other button to press | ⬜ |
 | A4 | Enter marks in a *different* component (dropdown) | Same Total column — it always reflects **all** components, not just the open one | ⬜ |
 | A5 | Components page (add a manual component first if you must, then delete it back to the CATUC 5) | Each row now shows a **Counts toward** column: `Attendance /10`, `CA /30`, or `Exam /60` | ⬜ |
-| A6 | Set a weight so the total ≠ 100% (e.g. edit one weight via direct change if exposed, or skip) | Red: *"Weights total X% — must be 100% before totals count"* + **Fix components** link; Total shows `—` | ⬜ |
+| A6 | Set a contribution so the total ≠ 100% (edit one `weight_pct` in the DB, or skip) | Red: *"Total marks: X — must total 100 before totals count"* + **Fix components** link; Total shows `—` | ⬜ |
 
 ## Section B — Student: My Results page
 
@@ -31,7 +31,7 @@
 | B5 | Footer of each course | Lecturer name · pass mark 50% · "grades released after final compilation" | ⬜ |
 | B6 | **Lecturer corrects a mark → student reloads** | New total appears immediately (derived, never stored) | ⬜ |
 | B7 | Student with **no enrollments** | *"You are not enrolled in any course yet."* | ⬜ |
-| B8 | Course with weights ≠ 100% | Gate: *"Components not finalised (weights X%) — totals appear when they reach 100%."* | ⬜ |
+| B8 | Course with marks ≠ 100 total | Gate: *"Components not finalised (marks add up to X, not 100) — totals appear when they reach 100."* | ⬜ |
 | B9 | Course with 0 marks entered | *"No marks entered yet for this course."* | ⬜ |
 | B10 | Student visits `lecturer/scores.php` directly | **403** | ⬜ |
 

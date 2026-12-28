@@ -61,7 +61,7 @@ require __DIR__ . '/_nav.php';
 
       <?php if (!$t['weights_ok']): ?>
         <div class="alert alert-error">
-          Components not finalised (weights <?= $t['weight_total'] + 0 ?>%) — totals appear when they reach 100%.
+          Components not finalised (marks add up to <?= $t['weight_total'] + 0 ?>, not 100) — totals appear when they reach 100.
         </div>
       <?php elseif ($t['entered'] === 0): ?>
         <div class="empty">No marks entered yet for this course.</div>

@@ -16,10 +16,10 @@
 | A1 | Lecturer menu | Dashboard · **Enter Scores** · **Components** · Course Roster | ⬜ |
 | A2 | **Components** → choose your course | *"No components defined yet"* + **Add standard CATUC components** button | ⬜ |
 | A3 | Click the standard button | Green: *"Added 5 component(s)"* — table: Attendance 10/10, Practical 10/10, Assignment 10/10, Written CA 10/10, Final Exam 60/60 | ⬜ |
-| A4 | Weights indicator | **Weights total: 100 / 100%** (no red warning) | ⬜ |
+| A4 | Marks indicator | **Total marks: 100 / 100** (no red warning) | ⬜ |
 | A5 | Click the standard button **again** | *"The standard components already exist."* — no duplicate rows | ⬜ |
-| A6 | Add component weight 20 (total already 100) | *"Weights would exceed 100%..."* — not saved | ⬜ |
-| A7 | Add component `Quiz 1`, max 5, weight 5 | Green success — appears in table, total shows **100 / 100%**? → actually blocked at 100; delete a component first if you want room | ⬜ |
+| A6 | Add component worth 20 (total already 100) | *"Marks would exceed 100..."* — not saved | ⬜ |
+| A7 | Add component `Quiz 1`, max 5, marks of 100 = 5 | Green success — appears in table, total shows **100 / 100%**? → actually blocked at 100; delete a component first if you want room | ⬜ |
 | A8 | Delete a component | Green: *"Component and its entered marks deleted."* — row gone | ⬜ |
 | A9 | Open components as **another lecturer** for that course | *"That course is not assigned to you."* | ⬜ |
 
@@ -27,7 +27,7 @@
 
 | # | Action | Expected | Result |
 |---|---|---|---|
-| B1 | **Enter Scores** → choose the course | Assessment dropdown (5 components, each showing *max* and *weight*), student row(s), **0/N entered** | ⬜ |
+| B1 | **Enter Scores** → choose the course | Assessment dropdown (5 components, each showing *max* and *worth of 100*), student row(s), **0/N entered** | ⬜ |
 | B2 | Pick **Assignment** (max 10) → type `8` for a student → **Save scores** | Green: *`1 mark(s) saved for "Assignment"`* | ⬜ |
 | B3 | Reload the page | The `8` is still in the box (persisted) | ⬜ |
 | B4 | Change to `9` → Save | Green again — **still exactly one row** for that student (check: no duplicate lines anywhere) | ⬜ |

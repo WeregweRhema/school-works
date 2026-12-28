@@ -77,14 +77,14 @@ if ($course && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if ($name === '')                                   $errors[] = 'Component name is required.';
         if ($max <= 0)                                      $errors[] = 'Max marks must be greater than 0.';
-        if ($weight <= 0 || $weight > 100)                  $errors[] = 'Weight must be between 1 and 100 percent.';
+        if ($weight <= 0 || $weight > 100)                  $errors[] = 'Marks must be between 1 and 100.';
         if (!in_array($kind, ['attendance', 'ca', 'exam'], true)) {
             $kind = 'ca';   // silent fallback — never let a bad value through
         }
 
         $total = weight_total($pdo, $courseId);
         if (!$errors && ($total + $weight) > 100.001) {
-            $errors[] = 'Weights would exceed 100% (currently ' . $total + 0 . '% — this one is ' . $weight . '%).';
+            $errors[] = 'Marks would exceed 100 (currently ' . $total + 0 . ' — this one is ' . $weight . ').';
         }
 
         if (!$errors) {
@@ -140,7 +140,7 @@ require __DIR__ . '/_nav.php';
   <div class="eyebrow">Teaching</div>
   <h1 class="page-title">Assessment Components</h1>
   <hr class="gold-bar">
-  <p class="page-sub">Define what your course is marked on. Weights must reach 100%.</p>
+  <p class="page-sub">Define what your course is marked on. Marks must total 100.</p>
 
   <?php if ($success): ?>
     <div class="alert alert-success"><?= htmlspecialchars($success) ?></div>
@@ -184,14 +184,14 @@ require __DIR__ . '/_nav.php';
         <input type="hidden" name="course" value="<?= $courseId ?>">
         <input type="hidden" name="action" value="quick">
         <button class="btn btn-primary" type="submit">Add standard CATUC components</button>
-        <p class="hint">Attendance /10 · Practical /10 · Assignment /10 · Written CA /10 · Final Exam /60 — weights 10+10+10+10+60 = 100%</p>
+        <p class="hint">Attendance /10 · Practical /10 · Assignment /10 · Written CA /10 · Final Exam /60 — marks 10+10+10+10+60 = 100</p>
       </form>
     <?php else: ?>
 
       <div class="toolbar">
-        <span class="label">Weights total: <?= $weightNow + 0 ?> / 100%</span>
+        <span class="label">Total marks: <?= $weightNow + 0 ?> / 100</span>
         <?php if ($weightNow < 100): ?>
-          <span class="alert alert-error alert-inline">Not yet 100% — grades cannot calculate until it is.</span>
+          <span class="alert alert-error alert-inline">Not yet 100 marks — grades cannot calculate until it is.</span>
         <?php endif; ?>
       </div>
 
@@ -202,7 +202,7 @@ require __DIR__ . '/_nav.php';
             <th>Component</th>
             <th>Counts toward</th>
             <th class="num">Max marks</th>
-            <th class="num">Weight %</th>
+            <th class="num">Marks of 100</th>
             <th></th>
           </tr>
         </thead>
@@ -254,7 +254,7 @@ require __DIR__ . '/_nav.php';
                  value="<?= htmlspecialchars($_POST['max_marks'] ?? '10') ?>" required>
         </div>
         <div class="field">
-          <label class="label" for="weight_pct">Weight %</label>
+          <label class="label" for="weight_pct">Marks of 100</label>
           <input class="input" type="number" id="weight_pct" name="weight_pct" min="1" max="100"
                  value="<?= htmlspecialchars($_POST['weight_pct'] ?? '10') ?>" required>
         </div>
