@@ -73,7 +73,9 @@ require __DIR__ . '/_nav.php';
           — <strong><?= number_format($rel['final_score'], 2) ?> / 100</strong>
           &middot; <?= $rel['final_score'] >= $c['pass_mark'] ? 'PASS' : 'FAIL' ?>
           (pass mark <?= $c['pass_mark'] + 0 ?>)
-          &middot; Grade letter: pending — bands not yet confirmed.
+          &middot; Grade letter: <?= $rel['grade_letter'] !== null
+              ? htmlspecialchars($rel['grade_letter'])
+              : 'pending — bands not yet confirmed' ?>
         </div>
       <?php endif; ?>
 

@@ -87,6 +87,10 @@ if ($course) {
                 $drift = true;
             }
         }
+        // became complete (or newly enrolled) AFTER release — snapshot misses them
+        if ($released && $r['complete'] && !isset($released[$r['id']])) {
+            $drift = true;
+        }
     }
     // released but no longer complete → also stale
     foreach ($released as $sid => $snap) {

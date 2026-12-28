@@ -8,6 +8,7 @@ $links = [
     'index.php'  => 'Dashboard',
     'users.php'  => 'Users',
     'courses.php'=> 'Courses',
+    'results.php'=> 'Results',
 ];
 ?>
 <nav class="subnav no-print">

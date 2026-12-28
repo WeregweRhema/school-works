@@ -142,6 +142,37 @@ function course_structure(PDO $pdo, int $courseId): array
 }
 
 /* =====================================================================
+ * GRADE BANDS (spec §5: shared logic lives here — one implementation)
+ *
+ * ⚠ PENDING the school's confirmation (open Q2). The array below is the
+ * ONLY place to edit when the bands arrive: fill it top-down with the
+ * school's thresholds and letters light up everywhere automatically
+ * (release snapshots letters, student box shows them, Day 9 CSV exports
+ * them). Empty = not confirmed → returns null, UI shows "pending".
+ * ===================================================================== */
+function grade_band(?float $percent): ?string
+{
+    // ── fill in when the lecturer confirms, highest first ──
+    $bands = [
+        // ['min' => 70, 'letter' => 'A'],
+        // ['min' => 60, 'letter' => 'B'],
+        // ['min' => 50, 'letter' => 'C'],
+        // ['min' => 45, 'letter' => 'D'],
+        // ['min' => 0,  'letter' => 'F'],
+    ];
+
+    if ($percent === null || $bands === []) {
+        return null;            // bands not confirmed yet — never guess a grade
+    }
+    foreach ($bands as $b) {
+        if ($percent >= $b['min']) {
+            return $b['letter'];
+        }
+    }
+    return null;                // below the lowest listed band (add a 0 → F band)
+}
+
+/* =====================================================================
  * FINAL COMPILATION (Iteration 2 — spec F9; release gate for F14)
  *
  * Live table  = always current (derived from raw marks).
@@ -220,11 +251,12 @@ function release_course_grades(PDO $pdo, array $course): array
 
     $stmt = $pdo->prepare(
         'INSERT INTO final_grades (student_id, course_id, ca_total, exam_score, final_score, grade_letter)
-         VALUES (?, ?, ?, ?, ?, NULL)
-         ON DUPLICATE KEY UPDATE ca_total   = VALUES(ca_total),
-                                 exam_score = VALUES(exam_score),
-                                 final_score= VALUES(final_score),
-                                 graded_at  = CURRENT_TIMESTAMP'
+         VALUES (?, ?, ?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE ca_total    = VALUES(ca_total),
+                                 exam_score  = VALUES(exam_score),
+                                 final_score = VALUES(final_score),
+                                 grade_letter= VALUES(grade_letter),
+                                 graded_at   = CURRENT_TIMESTAMP'
     );
 
     $compiled = 0;
@@ -234,13 +266,15 @@ function release_course_grades(PDO $pdo, array $course): array
             $skipped++;
             continue;
         }
-        $t = $r['totals'];
+        $t       = $r['totals'];
+        $percent = round($t['percent'], 2);
         $stmt->execute([
             $r['id'],
             (int)$course['id'],
             round($t['attendance'] + $t['ca'], 2),   // non-exam block
             round($t['exam'], 2),
-            round($t['percent'], 2),
+            $percent,
+            grade_band($percent),                    // null until bands confirmed
         ]);
         $compiled++;
     }

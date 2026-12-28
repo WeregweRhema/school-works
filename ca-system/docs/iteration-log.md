@@ -251,10 +251,58 @@ Cleanup complete; real data untouched (11 users, 6 courses, CSC308's marks intac
 
 ---
 
-## Day 8 — planned (Iteration 2 closes)
+## Day 8 — 3 Jan 2027 · Iteration 2 closes: admin overview + hardening
 
-- [ ] Admin results overview (all courses, pass rates)
-- [ ] `grade_band()` in `functions.php` — **if bands arrive**, else ship pass/fail only
-- [ ] Edge cases + hardening pass: withdraw-after-release, double-release, re-enroll
-- [ ] Deploy Checkpoint A follow-up (if not done yet — **still open!**)
+**Planned:** admin results overview · `grade_band()` (bands still unconfirmed) ·
+edge-case hardening pass · Deploy Checkpoint A follow-up (**still open**).
+
+**Built:**
+- `admin/results.php` — **NEW read-only overview**: per-course students /
+  marks-complete / pass / **below (red)** / release status + totals box
+  (courses, enrollments, courses released, results released). Admin counts but
+  never edits — marks and release stay the lecturer's job. Courses with
+  marks ≠ 100 show *"marks ≠ 100"* instead of misleading numbers.
+- `admin/_nav.php` + `admin/index.php` — Results nav link, quick action row,
+  dashboard **Released results** count
+- `includes/functions.php` — **`grade_band()`**: bands array is EMPTY and
+  commented (pending open Q2). One edit there → letters computed at release,
+  stored in `grade_letter`, shown on the student box, exported Day 9.
+  `release_course_grades()` now writes `grade_band($percent)` (null today).
+- `student/results.php` — released box shows the stored letter when present,
+  otherwise the honest *"pending — bands not yet confirmed"*
+- `lecturer/results.php` — **drift gap fixed**: a student who becomes
+  complete (or newly enrolls) AFTER release now also triggers
+  *"Marks changed since release — press Recompile"* (previously only mark
+  CHANGES on already-released students were caught)
+
+**Broke / fixed:** 2 of 46 assertions "failed" — both were **test expectation
+errors**: dashboard total was 3 (correct!) because Weregwe had released a real
+CSC308 result while exploring, and the assertion hardcoded 2. Code verified
+correct by DB query + rendered HTML. **Lesson (3rd time):** check the world
+before blaming the code — user activity is part of the state.
+
+**Verification (automated E2E, 14 checks):** admin overview renders course +
+release cells + totals · nav/quick-action/dashboard-count present ·
+lecturer 403 + student 403 on admin results · **double-release = 2 rows**
+(idempotent) · letters all NULL + student box "pending" · withdraw→re-enroll:
+marks persist, box gone, **drift warning fires** · XSS name escaped
+(`&lt;script&gt;` on page, raw tag absent) · **deactivated lecturer cannot log
+in** (pre-existing check in `attempt_login`, now proven by test) · other
+student's release untouched. Lint 22/22, 0 inline styles. Cleanup: real data
+intact (11 users, 6 courses, CSC308's 1 released result preserved).
+
+**Blocked:** grade bands — `grade_band()` ready and waiting for the numbers.
+
+**Screenshot:** `day8-admin-overview.png`, `day8-hardening.png` (pending)
+
+---
+
+## Day 9 — planned (Iteration 3 + feature freeze)
+
+- [ ] CSV grade sheet export (F10) — lecturer downloads per course
+- [ ] Student results polish (F14) + full below-pass alert list (F11)
+- [ ] If bands arrived → wire `grade_band()` array, letters everywhere
+- [ ] Regression sweep Days 4–8
+- [ ] **🚀 Feature freeze** end of day — no new features Day 10
+- [ ] Deploy Checkpoint A **must** be done (still open!)
 - [ ] Evening: screenshots + this log + commit

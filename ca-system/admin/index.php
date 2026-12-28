@@ -11,6 +11,7 @@ $counts = [
     'students'  => $pdo->query("SELECT COUNT(*) FROM users WHERE role='student' AND active=1")->fetchColumn(),
     'courses'   => $pdo->query('SELECT COUNT(*) FROM courses')->fetchColumn(),
     'enrolled'  => $pdo->query('SELECT COUNT(*) FROM enrollment')->fetchColumn(),
+    'released'  => $pdo->query('SELECT COUNT(*) FROM final_grades')->fetchColumn(),
 ];
 
 $page_title = 'Admin Dashboard';
@@ -30,6 +31,7 @@ require __DIR__ . '/_nav.php';
       <tr><td>Students</td><td class="num"><?= (int)$counts['students'] ?></td></tr>
       <tr><td>Courses</td><td class="num"><?= (int)$counts['courses'] ?></td></tr>
       <tr><td>Enrollments</td><td class="num"><?= (int)$counts['enrolled'] ?></td></tr>
+      <tr><td>Released results</td><td class="num"><?= (int)$counts['released'] ?></td></tr>
     </tbody>
   </table>
 
@@ -49,6 +51,10 @@ require __DIR__ . '/_nav.php';
       <tr>
         <td>Publish courses so students can enroll</td>
         <td class="num"><a class="btn btn-outline btn-sm" href="courses.php">Publish</a></td>
+      </tr>
+      <tr>
+        <td>Pass/fail overview across all courses</td>
+        <td class="num"><a class="btn btn-outline btn-sm" href="results.php">Results</a></td>
       </tr>
     </tbody>
   </table>
