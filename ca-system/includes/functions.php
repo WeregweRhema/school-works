@@ -140,3 +140,117 @@ function course_structure(PDO $pdo, int $courseId): array
         'weights_ok'   => abs((float)$row['weight_total'] - 100) < 0.001,
     ];
 }
+
+/* =====================================================================
+ * FINAL COMPILATION (Iteration 2 — spec F9; release gate for F14)
+ *
+ * Live table  = always current (derived from raw marks).
+ * Release     = snapshot into final_grades so students see an official
+ *               result (F14). Recompile after any mark change; withdraw
+ *               removes the snapshot entirely.
+ * ca_total    = attendance + CA blocks (everything before the exam,
+ *               v1.1 interpretation — schema has no attendance column).
+ * grade_letter stays NULL until the school confirms the bands (open Q2).
+ * ===================================================================== */
+
+/** Released results for a course, keyed by students.id. */
+function released_grades(PDO $pdo, int $courseId): array
+{
+    $stmt = $pdo->prepare('SELECT * FROM final_grades WHERE course_id = ?');
+    $stmt->execute([$courseId]);
+    $out = [];
+    foreach ($stmt->fetchAll() as $row) {
+        $out[(int)$row['student_id']] = $row;
+    }
+    return $out;
+}
+
+/**
+ * Compiled view of a course: every enrolled student with live totals,
+ * completeness, and pass/fail against the course pass mark.
+ *
+ * @return array<int, array>  id, matricule, name, totals, complete, pass (null if incomplete)
+ */
+function course_results(PDO $pdo, array $course): array
+{
+    $courseId = (int)$course['id'];
+    $passMark = (float)$course['pass_mark'];
+
+    $stmt = $pdo->prepare(
+        'SELECT s.id, u.matricule, u.name
+           FROM enrollment e
+           JOIN students s ON s.id = e.student_id
+           JOIN users u     ON u.id = s.user_id
+          WHERE e.course_id = ?
+          ORDER BY u.name'
+    );
+    $stmt->execute([$courseId]);
+
+    $rows = [];
+    foreach ($stmt->fetchAll() as $s) {
+        $totals   = calculate_CA($pdo, $courseId, (int)$s['id']);
+        $complete = $totals['components'] > 0
+                 && $totals['entered'] === $totals['components']
+                 && $totals['weights_ok'];
+        $rows[] = [
+            'id'        => (int)$s['id'],
+            'matricule' => $s['matricule'],
+            'name'      => $s['name'],
+            'totals'    => $totals,
+            'complete'  => $complete,
+            'pass'      => $complete ? ($totals['total'] >= $passMark) : null,
+        ];
+    }
+    return $rows;
+}
+
+/**
+ * Snapshot every COMPLETE student's result into final_grades (F9).
+ * Half-marked students are skipped — never "final". Idempotent upsert,
+ * so pressing it again = recompile.
+ *
+ * @return array{compiled:int, skipped:int, weights_ok:bool}
+ */
+function release_course_grades(PDO $pdo, array $course): array
+{
+    $structure = course_structure($pdo, (int)$course['id']);
+    if (!$structure['weights_ok']) {
+        return ['compiled' => 0, 'skipped' => 0, 'weights_ok' => false];
+    }
+
+    $stmt = $pdo->prepare(
+        'INSERT INTO final_grades (student_id, course_id, ca_total, exam_score, final_score, grade_letter)
+         VALUES (?, ?, ?, ?, ?, NULL)
+         ON DUPLICATE KEY UPDATE ca_total   = VALUES(ca_total),
+                                 exam_score = VALUES(exam_score),
+                                 final_score= VALUES(final_score),
+                                 graded_at  = CURRENT_TIMESTAMP'
+    );
+
+    $compiled = 0;
+    $skipped  = 0;
+    foreach (course_results($pdo, $course) as $r) {
+        if (!$r['complete']) {
+            $skipped++;
+            continue;
+        }
+        $t = $r['totals'];
+        $stmt->execute([
+            $r['id'],
+            (int)$course['id'],
+            round($t['attendance'] + $t['ca'], 2),   // non-exam block
+            round($t['exam'], 2),
+            round($t['percent'], 2),
+        ]);
+        $compiled++;
+    }
+    return ['compiled' => $compiled, 'skipped' => $skipped, 'weights_ok' => true];
+}
+
+/** Remove a course's released snapshots (withdraw release). */
+function withdraw_course_grades(PDO $pdo, int $courseId): int
+{
+    $stmt = $pdo->prepare('DELETE FROM final_grades WHERE course_id = ?');
+    $stmt->execute([$courseId]);
+    return $stmt->rowCount();
+}

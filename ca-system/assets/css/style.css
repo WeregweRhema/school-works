@@ -210,6 +210,11 @@ a { color: var(--primary); }
 .mt-20 { margin-top: 20px; }
 .alert-inline { display: inline-block; margin: 0; }
 .mark-input { width: 110px; text-align: right; }
+/* Day 7 — compiled results */
+.status { font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; }
+.status-pass { color: var(--primary); }
+.status-fail { color: var(--danger); }
+.row-fail td { background: #FDECEC; }
 
 /* --- Admin sub-navigation --------------------------------------------- */
 

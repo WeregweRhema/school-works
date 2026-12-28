@@ -193,10 +193,68 @@ real data (incl. user's 5 entered CSC308 marks) untouched. 21/21 lint, 0 inline.
 
 ---
 
-## Day 6 — planned (Iteration 2 begins)
+## Day 7 — 2 Jan 2027 · Final compilation (F9) + release + below-pass alerts
 
-- [ ] `calculate_CA()` in `functions.php` — CA subtotal + running total from raw scores
-- [ ] Weight enforcement: totals must = 100% before calculation
-- [ ] Auto-recalculation on every save
-- [ ] Grade bands (A/B/C/D/F) once lecturer confirms thresholds
+**Planned:** final compilation: CA + exam → final score · pass/fail per course ·
+alerts for below-pass. (Grade letters still blocked on bands — open Q2.)
+
+**Built:**
+- `includes/functions.php` — **final-compilation helpers:**
+  - `released_grades()` — snapshot map for a course
+  - `course_results()` — every enrolled student with live totals +
+    completeness + pass/fail vs the course pass mark
+  - `release_course_grades()` — **idempotent UPSERT into `final_grades`**
+    (F9): `ca_total` = attendance + CA blocks (non-exam part — schema has no
+    attendance column, documented v1.1 interpretation), `exam_score` = /60
+    block, `final_score` = percent. **Incomplete students are skipped** —
+    a half-marked sheet is never "final". `grade_letter` stays NULL until
+    bands are confirmed.
+  - `withdraw_course_grades()` — deletes the snapshots
+- `lecturer/results.php` — **NEW** page (nav: Dashboard · Enter Scores ·
+  Components · **Results** · Course Roster; dashboard row got a Results button):
+  - compiled table: Att / CA / Exam blocks + Total /100 + **Pass/Fail status**
+  - below-pass rows tinted red (`.row-fail`) + **alert listing who is below**
+    (basic F11 — full alert list lands with v0.3)
+  - summary counts: enrolled · all marks entered · at/above pass · below pass
+  - **Release / Recompile / Withdraw** buttons; released banner with date
+  - **drift detection**: if marks changed after release → red
+    *"Marks changed since release — press Recompile"*
+  - gates: weights ≠ 100 blocks release; incomplete students shown as `1/5 marks`
+  - ownership check on page AND on both POST actions (F15)
+- `student/results.php` — **released result box** (F14 groundwork): green
+  *"Final result released28 Jan… — 65.00 / 100 · PASS (pass mark 50) ·
+  Grade letter: pending"*; new **Status row** in the totals table (live
+  Pass/Fail, or "marks incomplete (1/5)")
+- `student/courses.php` — withdrawing a course now also deletes any released
+  `final_grades` row (no ghost results after leaving)
+- `assets/css/style.css` — `.status`, `.status-pass`, `.status-fail`, `.row-fail`
+
+**Broke / fixed:** none found by tests. Two test-script false alarms recorded
+honestly: (a) checking for `· PASS` in raw HTML while the source emits
+`&middot; PASS` — code verified correct by grep + snapshot values; (b) none other.
+**Lesson repeats:** a failing assertion may be wrong, not the code — verify
+against the source before "fixing" anything.
+
+**Verification (automated E2E, 13 checks):** results page shows Pass + Fail
+statuses, tinted fail row, summary 3/2/1/1, below-pass list with 42.00,
+incomplete `1/5 marks` · release → **2 compiled, 1 skipped** · snapshots in DB
+exactly `39/26/65` and `29/13/42`, `grade_letter` NULL, incomplete absent ·
+student PASS sees released box 65.00, FAIL sees box + live fail, PARTIAL sees
+no box + incomplete status · edit after release → **drift warning** · recompile
+→ snapshot 69.00, warning gone · weights broken → release refused · withdraw →
+0 rows, student box gone · foreign lecturer blocked · student → 403.
+Cleanup complete; real data untouched (11 users, 6 courses, CSC308's marks intact).
+
+**Blocked:** grade bands (A/B/C/D/F) — `grade_letter` column ready and waiting.
+
+**Screenshot:** `day7-results.png`, `day7-released.png`, `day7-student-final.png` (pending)
+
+---
+
+## Day 8 — planned (Iteration 2 closes)
+
+- [ ] Admin results overview (all courses, pass rates)
+- [ ] `grade_band()` in `functions.php` — **if bands arrive**, else ship pass/fail only
+- [ ] Edge cases + hardening pass: withdraw-after-release, double-release, re-enroll
+- [ ] Deploy Checkpoint A follow-up (if not done yet — **still open!**)
 - [ ] Evening: screenshots + this log + commit

@@ -7,6 +7,7 @@ $links = [
     'index.php'      => 'Dashboard',
     'scores.php'     => 'Enter Scores',
     'assessments.php'=> 'Components',
+    'results.php'    => 'Results',
     'students.php'   => 'Course Roster',
 ];
 ?>

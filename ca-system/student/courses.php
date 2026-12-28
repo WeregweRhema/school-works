@@ -53,6 +53,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($action === 'withdraw') {
         $stmt = $pdo->prepare('DELETE FROM enrollment WHERE student_id = ? AND course_id = ?');
         $stmt->execute([$myId, $courseId]);
+        // never leave a released result behind for a course I left
+        $pdo->prepare('DELETE FROM final_grades WHERE student_id = ? AND course_id = ?')
+            ->execute([$myId, $courseId]);
         $success = $stmt->rowCount() ? 'Withdrawn from the course.' : 'You were not enrolled in that course.';
     }
 }

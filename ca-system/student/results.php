@@ -30,6 +30,13 @@ if ($me) {
     );
     $stmt->execute([(int)$me['id']]);
 
+    $relStmt = $pdo->prepare('SELECT * FROM final_grades WHERE student_id = ?');
+    $relStmt->execute([(int)$me['id']]);
+    $released = [];
+    foreach ($relStmt->fetchAll() as $row) {
+        $released[(int)$row['course_id']] = $row;
+    }
+
     foreach ($stmt->fetchAll() as $c) {
         $t = calculate_CA($pdo, (int)$c['id'], (int)$me['id']);
         $results[] = ['course' => $c, 'totals' => $t];
@@ -56,8 +63,19 @@ require __DIR__ . '/_nav.php';
   <?php if ($note): ?>
     <div class="empty"><?= htmlspecialchars($note) ?></div>
   <?php else: ?>
-    <?php foreach ($results as $r): $c = $r['course']; $t = $r['totals']; ?>
+    <?php foreach ($results as $r): $c = $r['course']; $t = $r['totals'];
+          $rel = $released[(int)$c['id']] ?? null; ?>
       <h2 class="h3"><?= htmlspecialchars($c['code'] . ' — ' . $c['title']) ?></h2>
+
+      <?php if ($rel): ?>
+        <div class="alert alert-success">
+          Final result released <?= $rel['graded_at'] ? htmlspecialchars(date('d M Y', strtotime($rel['graded_at']))) : 'recently' ?>
+          — <strong><?= number_format($rel['final_score'], 2) ?> / 100</strong>
+          &middot; <?= $rel['final_score'] >= $c['pass_mark'] ? 'PASS' : 'FAIL' ?>
+          (pass mark <?= $c['pass_mark'] + 0 ?>)
+          &middot; Grade letter: pending — bands not yet confirmed.
+        </div>
+      <?php endif; ?>
 
       <?php if (!$t['weights_ok']): ?>
         <div class="alert alert-error">
@@ -99,6 +117,21 @@ require __DIR__ . '/_nav.php';
               <td class="num"><strong><?= number_format($t['total'], 2) ?></strong></td>
               <td class="num"><strong>100</strong></td>
               <td class="muted"><?= number_format($t['percent'], 1) ?>%</td>
+            </tr>
+            <tr>
+              <td>Status</td>
+              <td class="num" colspan="3">
+                <?php if (!$t['weights_ok']): ?>
+                  <span class="muted">—</span>
+                <?php elseif ($t['entered'] < $t['components']): ?>
+                  <span class="muted">marks incomplete (<?= $t['entered'] ?>/<?= $t['components'] ?>)</span>
+                <?php else: ?>
+                  <span class="status <?= $t['total'] >= $c['pass_mark'] ? 'status-pass' : 'status-fail' ?>">
+                    <?= $t['total'] >= $c['pass_mark'] ? 'Pass' : 'Fail' ?>
+                  </span>
+                  <span class="muted">live</span>
+                <?php endif; ?>
+              </td>
             </tr>
           </tbody>
         </table>

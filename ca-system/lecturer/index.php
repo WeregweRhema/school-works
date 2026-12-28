@@ -73,6 +73,7 @@ require __DIR__ . '/_nav.php';
           <td><?= $c['available'] ? 'Available' : 'Draft' ?></td>
           <td class="num">
             <a class="btn btn-primary btn-sm" href="scores.php?course=<?= $c['id'] ?>">Enter scores</a>
+            <a class="btn btn-outline btn-sm" href="results.php?course=<?= $c['id'] ?>">Results</a>
             <a class="btn btn-outline btn-sm" href="students.php?course=<?= $c['id'] ?>">View students</a>
           </td>
         </tr>
