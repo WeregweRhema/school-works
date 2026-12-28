@@ -26,6 +26,23 @@ foreach ($courses as $c) {
     $totalStudents += (int)$c['students'];
 }
 
+// F11: below-pass students across MY courses (complete marks only)
+$belowAlerts = [];
+foreach ($courses as $c) {
+    if (!course_structure($pdo, (int)$c['id'])['weights_ok']) {
+        continue;
+    }
+    foreach (course_results($pdo, $c) as $r) {
+        if ($r['complete'] && !$r['pass']) {
+            $belowAlerts[] = [
+                'code'  => $c['code'],
+                'who'   => $r['matricule'] . ' ' . $r['name'],
+                'total' => number_format($r['totals']['total'], 2),
+            ];
+        }
+    }
+}
+
 $page_title = 'Lecturer Dashboard';
 require __DIR__ . '/../includes/header.php';
 require __DIR__ . '/_nav.php';
@@ -43,6 +60,15 @@ require __DIR__ . '/_nav.php';
       <tr><td>Students in my courses</td><td class="num"><?= $totalStudents ?></td></tr>
     </tbody>
   </table>
+
+  <?php if ($belowAlerts): ?>
+    <div class="alert alert-error mb-32">
+      <strong>Below pass mark:</strong>
+      <?php foreach ($belowAlerts as $b): ?><br>
+        <?= htmlspecialchars($b['code']) ?> · <?= htmlspecialchars($b['who']) ?> — <?= $b['total'] ?>
+      <?php endforeach; ?>
+    </div>
+  <?php endif; ?>
 
   <h2 class="h3">My courses</h2>
 

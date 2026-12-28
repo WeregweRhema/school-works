@@ -11,6 +11,7 @@ require_role('student');
 $counts = [
     'available' => $pdo->query('SELECT COUNT(*) FROM courses WHERE available = 1')->fetchColumn(),
     'mine'      => 0,
+    'released'  => 0,
 ];
 $stmt = $pdo->prepare(
     'SELECT COUNT(*) FROM enrollment e
@@ -19,6 +20,14 @@ $stmt = $pdo->prepare(
 );
 $stmt->execute([$_SESSION['user_id']]);
 $counts['mine'] = $stmt->fetchColumn();
+
+$stmt = $pdo->prepare(
+    'SELECT COUNT(*) FROM final_grades f
+       JOIN students s ON s.id = f.student_id
+      WHERE s.user_id = ?'
+);
+$stmt->execute([$_SESSION['user_id']]);
+$counts['released'] = $stmt->fetchColumn();
 
 $page_title = 'Student Dashboard';
 require __DIR__ . '/../includes/header.php';
@@ -35,6 +44,7 @@ require __DIR__ . '/_nav.php';
     <tbody>
       <tr><td>Courses available</td><td class="num"><?= (int)$counts['available'] ?></td></tr>
       <tr><td>My enrollments</td><td class="num"><?= (int)$counts['mine'] ?></td></tr>
+      <tr><td>Released results</td><td class="num"><?= (int)$counts['released'] ?></td></tr>
     </tbody>
   </table>
 

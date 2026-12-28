@@ -297,12 +297,60 @@ intact (11 users, 6 courses, CSC308's 1 released result preserved).
 
 ---
 
-## Day 9 — planned (Iteration 3 + feature freeze)
+## Day 9 — 4 Jan 2027 · Iteration 3: export + alerts — 🚀 FEATURE FREEZE
 
-- [ ] CSV grade sheet export (F10) — lecturer downloads per course
-- [ ] Student results polish (F14) + full below-pass alert list (F11)
-- [ ] If bands arrived → wire `grade_band()` array, letters everywhere
-- [ ] Regression sweep Days 4–8
-- [ ] **🚀 Feature freeze** end of day — no new features Day 10
-- [ ] Deploy Checkpoint A **must** be done (still open!)
-- [ ] Evening: screenshots + this log + commit
+**Planned:** CSV grade sheet (F10) · full below-pass alert list (F11) ·
+student dashboard polish · regression sweep · **feature freeze**.
+
+**Built:**
+- `lecturer/export.php` — **NEW: CSV grade sheet (F10)**. Raw `text/csv`
+  download (no HTML shell): header block (course, lecturer, pass mark,
+  release date) + columns Matricule · Name · Att /10 · CA /30 · Exam /60 ·
+  Total /100 · Status · Grade + footer (generated date, "computed live"
+  note). **UTF-8 BOM** so Excel opens accents correctly. **Formula-injection
+  guard**: text cells starting `= + - @` get an apostrophe (CSV opened in
+  Excel must never execute a cell as a formula). Ownership checked → 403
+  (F15). Incomplete rows read `Incomplete (n/5)`; broken weights read
+  `Marks do not total 100`. Grade column empty while bands pending.
+- `lecturer/results.php` — **Download CSV** button next to Enter scores
+- `lecturer/index.php` — **full below-pass alert (F11)**: red box on the
+  dashboard listing *every* complete-but-below-pass student across all of
+  the lecturer's courses (`CODE · matricule name — 42.00`), not just the
+  one course's page. Incomplete students never listed.
+- `student/index.php` — **Released results** count in the dashboard summary
+  (visible progress toward F14)
+
+**Broke / fixed:** no code bugs found. **Three more test-script faults**
+(recorded honestly, they were mine not the system's): (a) CSV row regex
+ignored fputcsv's quoting of fields containing spaces (`"Student TESTPASS"`
+— quoting is correct CSV); (b) looked for `roster.php` — the page is
+`students.php` (Day 4 naming), and looked for "exceed" — the real message
+is *"must be between 0 and 10"*; (c) an "incomplete" scenario deleted a
+mark then immediately re-saved it, so the student stayed complete. All
+three paths re-verified with a lean setup: **V1–V5 all green.**
+**Lesson (4th time):** read what the code actually emits / do what the
+scenario says before writing the assertion.
+
+**Verification (automated E2E, 12 + 5 checks):** CSV filename header, BOM,
+pass row `9.00,30.00,26.00,65.00,Pass`, fail row `5.00,24.00,13.00,42.00,Fail`
+(the42/65 portal-style totals), release date, Download button · foreign
+lecturer 403, student 403 · dashboard below-pass alert fires · student
+Released-results count = 1 · 11/12 regression pages OK (12th was my wrong
+filename — `students.php` verified separately) · lean pass: Incomplete
+(1/5) CSV row, over-max + non-numeric validation, roster renders, results
+shows `1/5 marks`. Lint 23/23, 0 inline styles. Cleanup: real data intact
+(11 users, 6 courses, 5 assessments, 5 scores, 1 release).
+
+**Blocked:** grade bands — `grade_band()` still waiting.
+
+**Screenshot:** `day9-csv.png`, `day9-dashboard-alert.png` (pending)
+
+---
+
+## Day 10 — planned (final day)
+
+- [ ] Run TESTSHEET-Day9 (freeze gate) + full regression
+- [ ] 🚀 **Deploy Checkpoint B**: upload to hosting, `db.php` credentials, live login
+- [ ] Practical doc assembly: spec + handovers 1–10 + test sheets + iteration log
+- [ ] Final screenshots + README/DEPLOY notes
+- [ ] **Submit** — no new features, bugfixes only

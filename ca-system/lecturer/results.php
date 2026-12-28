@@ -247,6 +247,7 @@ require __DIR__ . '/_nav.php';
           </form>
         <?php endif; ?>
         <a class="btn btn-outline" href="scores.php?course=<?= $courseId ?>">Enter scores</a>
+        <a class="btn btn-outline" href="export.php?course=<?= $courseId ?>">Download CSV</a>
       </div>
 
       <p class="hint">
