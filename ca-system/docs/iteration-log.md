@@ -347,10 +347,33 @@ shows `1/5 marks`. Lint 23/23, 0 inline styles. Cleanup: real data intact
 
 ---
 
-## Day 10 — planned (final day)
+## Day 10 — 5 Jan 2027 · Deploy + verify + submit (final day)
 
-- [ ] Run TESTSHEET-Day9 (freeze gate) + full regression
-- [ ] 🚀 **Deploy Checkpoint B**: upload to hosting, `db.php` credentials, live login
-- [ ] Practical doc assembly: spec + handovers 1–10 + test sheets + iteration log
-- [ ] Final screenshots + README/DEPLOY notes
-- [ ] **Submit** — no new features, bugfixes only
+**Planned:** full test pass on live · Deploy Checkpoint B · practical doc
+assembly · screenshots · **submit**. No new features — bugfixes only.
+
+**Done so far:**
+- 🚀 **LIVE:** https://ca-system-2027.infinityfree.me (InfinityFree, account
+  `catuc-ca-2027`) — Checkpoints A + B (upload + smoke) passed
+- `docs/deployment.md` rewritten with the real URL, working recipe and the
+  **3 real-world problems solved** (exam material):
+  (a) schema's `CREATE DATABASE` forbidden on free hosts → `db/schema.hosting.sql`;
+  (b) zip extracted to `htdocs` root → server `BASE_URL` flipped `/ca-system` → `''`
+      (local XAMPP untouched);
+  (c) host's JS anti-bot challenge (AES `__test` cookie) blocked scripted
+      tests → challenge solved in the test harness — browsers unaffected.
+- **Live smoke test 13/13:** login page + CSS/logo assets · admin login →
+  dashboard · blank counts 0/0/0 · users/courses/results pages · role walls
+  (admin → lecturer/student/export = **403**) · logout → login · logged-out wall.
+- Real-data export prepared: `ca-system-live-data.sql` (12 KB — 11 users,
+  6 courses, CSC308 marks + released result, **zero TEST rows**,
+  DROP+CREATE = safe re-import) — awaiting phpMyAdmin import on live.
+- Admin password: kept as seed `CatucAdmin#2026` — **owner's explicit
+  decision**; risk noted in `deployment.md` (repo is public).
+
+**Remaining (today):**
+- [ ] Import `ca-system-live-data.sql` into live DB → re-verify live counts
+- [ ] Full test pass: `TESTSHEET-Day9.md` (freeze gate) **against the live site**
+- [ ] Screenshots retaken from live (login, dashboard, results, released box, CSV)
+- [ ] Practical doc assembly: spec + Handovers 1–10 + Test Sheets + iteration log
+- [ ] Final commit + **SUBMIT** 🏁
